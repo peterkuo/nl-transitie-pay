@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NL Transitievergoeding — offline Dutch statutory severance pay (1/3 monthly gross incl. 8% vakantiegeld, pro-rated daily, 2025–2026 cap) and notice period calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NL Transitievergoeding">
+  <meta property="og:description" content="Calculate Dutch statutory transitievergoeding and employer/employee notice periods offline (NL Art. 7:673 &amp; 7:672 BW).">
+  <title>NL Transitievergoeding</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NL Transitievergoeding</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Legal Basis" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Statutory transitievergoeding (gross)</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Within statutory cap</span>
+      </div>
+      <div class="hero-metric">
+        <output id="severanceValue" dir="ltr">€ 0.00</output>
+        <span id="monthsApprox" class="sub-metric"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="muted" data-text="employerNoticeLabel">Employer notice</span>
+          <strong id="employerNoticeValue" class="num" dir="ltr">1 mo</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="muted" data-text="employeeNoticeLabel">Employee notice</span>
+          <strong id="employeeNoticeValue" class="num" dir="ltr">1 mo</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="muted" data-text="tenureLabel">Tenure</span>
+          <strong id="tenureValue" class="num" dir="ltr">5y 0m 0d</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="salary" class="label" data-text="salaryLabel">Gross monthly salary (EUR)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="-100">−100</button>
+          <input id="salary" type="number" inputmode="decimal" min="0" max="500000" step="50" value="4000">
+          <button id="salaryUp" type="button" aria-label="+100">+100</button>
+        </div>
+        <div class="toggle-row" role="group">
+          <button id="holidayPayBtn" type="button" class="pill-toggle" aria-pressed="true" data-text="holidayPayBtn">+8% Holiday pay</button>
+          <button id="thirteenthBtn" type="button" class="pill-toggle" aria-pressed="false" data-text="thirteenthBtn">+13th month (8.33%)</button>
+        </div>
+        <small id="effMonthlyNote" class="muted num"></small>
+      </div>
+
+      <div class="date-grid">
+        <div class="field">
+          <label for="startDate" class="label" data-text="startDateLabel">Start date</label>
+          <input id="startDate" type="date" value="2021-07-01">
+        </div>
+        <div class="field">
+          <label for="endDate" class="label" data-text="endDateLabel">End date (last day)</label>
+          <input id="endDate" type="date" value="2026-06-30">
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <div class="quick-group">
+          <span class="label" data-text="quickTenureLabel">Quick tenure</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-years="2" data-text="tenure2y">2y</button>
+            <button type="button" class="pill-sm" data-years="5" data-text="tenure5y">5y</button>
+            <button type="button" class="pill-sm" data-years="10" data-text="tenure10y">10y</button>
+            <button type="button" class="pill-sm" data-years="15" data-text="tenure15y">15y</button>
+          </div>
+        </div>
+        <div class="quick-group">
+          <span class="label" data-text="ruleYearLabel">Statutory cap year</span>
+          <div class="year-row" role="group">
+            <button type="button" class="mode-btn" data-year="2026" data-text="year2026">2026 (€102,000 cap)</button>
+            <button type="button" class="mode-btn" data-year="2025" data-text="year2025">2025 (€98,000 cap)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="tier-head">
+        <h2 class="section-title" data-text="tierHeading">Employer statutory notice tiers (Art. 7:672 BW)</h2>
+        <span id="tierNote" class="muted num"></span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="timelineSvg" viewBox="0 0 640 108" role="img" aria-label="Dutch statutory notice tiers"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdEffMonthly">Eff. monthly gross</span>
+          <strong id="bdEffMonthly" class="num" dir="ltr">€ 0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAccrualYr">Accrual / year (1/3)</span>
+          <strong id="bdAccrualYr" class="num accent-text" dir="ltr">€ 0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAppliedCap">Applied cap</span>
+          <strong id="bdAppliedCap" class="num" dir="ltr">€ 102,000</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdRawAmount">Uncapped accrual</span>
+          <strong id="bdRawAmount" class="num" dir="ltr">€ 0.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Legal Basis</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Legal Basis (Netherlands / NL)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="nl-transitie-pay.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-transitie-pay&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
