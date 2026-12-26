@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nl-transitie-pay
 ## 已知限制與下一步
 - 特定集體勞動協議（CAO）、AOW 退休年齡後雇主預告期（1 個月）或 UWV 審查期扣除規則未單獨做進階開關，已於「？」法律說明清楚註記。
 - **下一步**：由常駐窗口「**GH 發布員**」依單線排隊節奏建立 `peterkuo/nl-transitie-pay`、推送、啟用 Pages 與投遞 `directory-queue`。日後轉正（移除 `Beta`）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T21:45:17.511Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/nl-transitie-pay（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/nl-transitie-pay/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs nl-transitie-pay --sync --queue` 投遞至 `webApps` 待合批收錄。
