@@ -1,0 +1,1614 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="NL Transitievergoeding — offline Dutch statutory severance pay (1/3 monthly gross incl. 8% vakantiegeld, pro-rated daily, 2025–2026 cap) and notice period calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NL Transitievergoeding">
+  <meta property="og:description" content="Calculate Dutch statutory transitievergoeding and employer/employee notice periods offline (NL Art. 7:673 &amp; 7:672 BW).">
+  <title>NL Transitievergoeding</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #222a2e;
+  --muted: #55626a;
+  --accent: #1e4b5c;
+  --accent-soft: #e5eef2;
+  --warn: #a35714;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="cap-statutory"],
+.status-pill[data-status="cap-annual"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="invalid"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#severanceValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.hero-stat {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hero-stat strong {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"],
+.date-grid input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+.stepper input[type="number"] {
+  text-align: center;
+  font-weight: 700;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-toggle {
+  flex: 1 1 11rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+.pill-toggle[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.quick-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: end;
+}
+
+.quick-group {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pill-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.year-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 8px 8px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.2;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.tier-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#timelineSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .date-grid { grid-template-columns: 1fr }
+  .quick-row { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">NL Transitievergoeding</strong>
+          <span class="region-badge" data-text="regionBadge">NL Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Legal Basis" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Statutory transitievergoeding (gross)</span>
+        <span id="statusPill" class="status-pill" data-status="ok">Within statutory cap</span>
+      </div>
+      <div class="hero-metric">
+        <output id="severanceValue" dir="ltr">€ 0.00</output>
+        <span id="monthsApprox" class="sub-metric"></span>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="muted" data-text="employerNoticeLabel">Employer notice</span>
+          <strong id="employerNoticeValue" class="num" dir="ltr">1 mo</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="muted" data-text="employeeNoticeLabel">Employee notice</span>
+          <strong id="employeeNoticeValue" class="num" dir="ltr">1 mo</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="muted" data-text="tenureLabel">Tenure</span>
+          <strong id="tenureValue" class="num" dir="ltr">5y 0m 0d</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="salary" class="label" data-text="salaryLabel">Gross monthly salary (EUR)</label>
+        <div class="stepper">
+          <button id="salaryDown" type="button" aria-label="-100">−100</button>
+          <input id="salary" type="number" inputmode="decimal" min="0" max="500000" step="50" value="4000">
+          <button id="salaryUp" type="button" aria-label="+100">+100</button>
+        </div>
+        <div class="toggle-row" role="group">
+          <button id="holidayPayBtn" type="button" class="pill-toggle" aria-pressed="true" data-text="holidayPayBtn">+8% Holiday pay</button>
+          <button id="thirteenthBtn" type="button" class="pill-toggle" aria-pressed="false" data-text="thirteenthBtn">+13th month (8.33%)</button>
+        </div>
+        <small id="effMonthlyNote" class="muted num"></small>
+      </div>
+
+      <div class="date-grid">
+        <div class="field">
+          <label for="startDate" class="label" data-text="startDateLabel">Start date</label>
+          <input id="startDate" type="date" value="2021-07-01">
+        </div>
+        <div class="field">
+          <label for="endDate" class="label" data-text="endDateLabel">End date (last day)</label>
+          <input id="endDate" type="date" value="2026-06-30">
+        </div>
+      </div>
+
+      <div class="quick-row">
+        <div class="quick-group">
+          <span class="label" data-text="quickTenureLabel">Quick tenure</span>
+          <div class="pill-row" role="group">
+            <button type="button" class="pill-sm" data-years="2" data-text="tenure2y">2y</button>
+            <button type="button" class="pill-sm" data-years="5" data-text="tenure5y">5y</button>
+            <button type="button" class="pill-sm" data-years="10" data-text="tenure10y">10y</button>
+            <button type="button" class="pill-sm" data-years="15" data-text="tenure15y">15y</button>
+          </div>
+        </div>
+        <div class="quick-group">
+          <span class="label" data-text="ruleYearLabel">Statutory cap year</span>
+          <div class="year-row" role="group">
+            <button type="button" class="mode-btn" data-year="2026" data-text="year2026">2026 (€102,000 cap)</button>
+            <button type="button" class="mode-btn" data-year="2025" data-text="year2025">2025 (€98,000 cap)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="tier-head">
+        <h2 class="section-title" data-text="tierHeading">Employer statutory notice tiers (Art. 7:672 BW)</h2>
+        <span id="tierNote" class="muted num"></span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="timelineSvg" viewBox="0 0 640 108" role="img" aria-label="Dutch statutory notice tiers"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdEffMonthly">Eff. monthly gross</span>
+          <strong id="bdEffMonthly" class="num" dir="ltr">€ 0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAccrualYr">Accrual / year (1/3)</span>
+          <strong id="bdAccrualYr" class="num accent-text" dir="ltr">€ 0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdAppliedCap">Applied cap</span>
+          <strong id="bdAppliedCap" class="num" dir="ltr">€ 102,000</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdRawAmount">Uncapped accrual</span>
+          <strong id="bdRawAmount" class="num" dir="ltr">€ 0.00</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Legal Basis</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Legal Basis (Netherlands / NL)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=nl-transitie-pay&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Netherlands-specific app: UI supports Dutch (nl) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "NL Transitievergoeding",
+    "regionBadge": "NL Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Legal Basis",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "heroLabel": "Statutory transitievergoeding (gross)",
+    "statusOk": "Within statutory cap",
+    "statusCapStatutory": "Capped at statutory limit",
+    "statusCapAnnual": "Capped at 1× annual gross",
+    "statusInvalid": "Check employment dates",
+    "monthsSalaryApprox": "{n}× monthly gross incl.",
+    "invalidTenure": "End date must be on or after start date.",
+    "employerNoticeLabel": "Employer notice",
+    "employeeNoticeLabel": "Employee notice",
+    "tenureLabel": "Tenure",
+    "noticeMonthUnit": "mo",
+    "tenureShort": "{y}y {m}m {d}d",
+    "salaryLabel": "Gross monthly salary (EUR)",
+    "holidayPayBtn": "+8% Holiday pay",
+    "thirteenthBtn": "+13th month (8.33%)",
+    "effMonthlyLine": "Effective gross incl. extras: {amt} / mo",
+    "startDateLabel": "Start date",
+    "endDateLabel": "End date (last day)",
+    "quickTenureLabel": "Quick tenure",
+    "tenure2y": "2y",
+    "tenure5y": "5y",
+    "tenure10y": "10y",
+    "tenure15y": "15y",
+    "ruleYearLabel": "Statutory cap year",
+    "year2026": "2026 (€102,000 cap)",
+    "year2025": "2025 (€98,000 cap)",
+    "tierHeading": "Employer statutory notice tiers (Art. 7:672 BW)",
+    "tierNote": "Month-end rule · latest notice: {date}",
+    "tierNoteNone": "Select valid employment dates",
+    "bdEffMonthly": "Eff. monthly gross",
+    "bdAccrualYr": "Accrual / year (1/3)",
+    "bdAppliedCap": "Applied cap",
+    "bdRawAmount": "Uncapped accrual",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Netherlands statutory 2025–2026 rules). Not official legal, tax, or HR advice.",
+    "regionHeading": "Applicable Region & Legal Basis (Netherlands / NL)",
+    "regionNotice": "Built strictly for Dutch employment law (NL). Transitievergoeding (Art. 7:673 BW): 1/3 gross monthly salary (including 8% vakantiegeld and fixed 13th month/allowances) per full service year, pro-rated daily for remaining months and days; capped at €98,000 (2025) or €102,000 (2026), or 1× annual gross salary if higher. Notice periods (Art. 7:672 BW): employer 1 mo (<5y), 2 mo (5–10y), 3 mo (10–15y), 4 mo (15y+); employee 1 mo; termination normally takes effect at calendar month-end (UWV procedure time may be deducted leaving ≥1 mo; CAOs or AOW age may differ). Local estimate only — confirm with UWV, Rijksoverheid, or legal counsel.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "NL Transitievergoeding ({year})\nPeriod: {start} → {end} ({tenure})\nEff. monthly gross: {monthly}\nStatutory transitievergoeding: {severance}\nEmployer notice: {empNotice} mo · Employee notice: {eeNotice} mo"
+  },
+  "nl": {
+    "name": "Nederlands",
+    "appTitle": "NL Transitievergoeding",
+    "regionBadge": "Alleen NL",
+    "language": "Taal",
+    "auto": "Automatisch",
+    "help": "Uitleg & wetsbasis",
+    "close": "Sluiten",
+    "share": "Delen",
+    "shareCopied": "Link gekopieerd.",
+    "shareFailed": "Delen of kopiëren mislukt.",
+    "moreApps": "Meer apps van TaiOne ↗",
+    "moreAppsAria": "Meer apps van TaiOne (opent in nieuw tabblad)",
+    "heroLabel": "Wettelijke transitievergoeding (bruto)",
+    "statusOk": "Binnen wettelijk maximum",
+    "statusCapStatutory": "Afgetopt op wettelijk maximum",
+    "statusCapAnnual": "Afgetopt op 1× jaarsalaris",
+    "statusInvalid": "Controleer datums",
+    "monthsSalaryApprox": "{n}× bruto maandsalaris incl.",
+    "invalidTenure": "Einddatum moet op of na de startdatum liggen.",
+    "employerNoticeLabel": "Opzegtermijn werkgever",
+    "employeeNoticeLabel": "Opzegtermijn werknemer",
+    "tenureLabel": "Dienstverband",
+    "noticeMonthUnit": "mnd",
+    "tenureShort": "{y}j {m}m {d}d",
+    "salaryLabel": "Bruto maandsalaris (EUR)",
+    "holidayPayBtn": "+8% Vakantiegeld",
+    "thirteenthBtn": "+13e maand (8,33%)",
+    "effMonthlyLine": "Bruto per maand incl. toeslagen: {amt}",
+    "startDateLabel": "Datum indiensttreding",
+    "endDateLabel": "Einddatum (laatste werkdag)",
+    "quickTenureLabel": "Snelle duur",
+    "tenure2y": "2j",
+    "tenure5y": "5j",
+    "tenure10y": "10j",
+    "tenure15y": "15j",
+    "ruleYearLabel": "Wettelijk plafondjaar",
+    "year2026": "2026 (max. € 102.000)",
+    "year2025": "2025 (max. € 98.000)",
+    "tierHeading": "Wettelijke opzegtermijn werkgever (art. 7:672 BW)",
+    "tierNote": "Einde maand · uiterste opzegdatum: {date}",
+    "tierNoteNone": "Kies geldige dienstverbanddatums",
+    "bdEffMonthly": "Bruto mnd incl.",
+    "bdAccrualYr": "Opbouw / jaar (1/3)",
+    "bdAppliedCap": "Geldend maximum",
+    "bdRawAmount": "Onbegrensde opbouw",
+    "copySummary": "Samenvatting kopiëren",
+    "reset": "Herstellen",
+    "copied": "Samenvatting gekopieerd.",
+    "copyFallback": "Kopiëren mislukt. Selecteer en kopieer de tekst handmatig.",
+    "resetDone": "Invoer hersteld.",
+    "undo": "Ongedaan maken",
+    "disclaimerShort": "Alleen lokale indicatie (Nederlandse wet 2025–2026). Geen officieel juridisch, fiscaal of HR-advies.",
+    "regionHeading": "Toepassingsgebied & Wettelijke Basis (Nederland / NL)",
+    "regionNotice": "Uitsluitend bedoeld voor het Nederlandse arbeidsrecht (NL). Transitievergoeding (art. 7:673 BW): 1/3 bruto maandsalaris (inclusief 8% vakantiegeld en vaste 13e maand/toeslagen) per heel dienstjaar en naar rato per resterende maand en dag; maximum € 98.000 (2025) of € 102.000 (2026), of 1× het bruto jaarsalaris als dat hoger is. Opzegtermijn (art. 7:672 BW): werkgever 1 mnd (<5j), 2 mnd (5–10j), 3 mnd (10–15j), 4 mnd (15j+); werknemer 1 mnd; opzegging geschiedt normaal tegen het einde van de kalendermaand (UWV-proceduretijd mag worden afgetrokken met behoud van ≥1 mnd; cao of AOW-leeftijd kan afwijken). Uitsluitend ter indicatie — controleer bij Rijksoverheid, UWV of een jurist.",
+    "pastTitle": "Versiegeschiedenis",
+    "pastCurrent": "Huidige versie",
+    "pastHint": "Open een vaste versie in een nieuw tabblad met aparte instellingen, of download het HTML-bestand. Je huidige app blijft ongewijzigd.",
+    "openPast": "Openen",
+    "savePast": "Downloaden",
+    "pastAll": "Alle versies tonen",
+    "pastLoading": "Laden…",
+    "pastEmpty": "Geen eerdere versies beschikbaar.",
+    "pastUnavailable": "Maak verbinding met internet en open versiegeschiedenis opnieuw.",
+    "installApple": "Tik in Safari op Deel → Zet op beginscherm → Voeg toe.",
+    "installAndroid": "Open in Chrome het menu ⋮ en kies App installeren of Toevoegen aan startscherm. Volg de instructies.",
+    "download": "Offline HTML downloaden",
+    "browserUpdates": "Je browser controleert automatisch op updates bij het openen van deze pagina.",
+    "updates": "Tik op ‘Controleren op updates en installeren’ om deze geïnstalleerde app bij te werken. De nieuwe versie wordt actief bij de volgende start.",
+    "downloadHelp": "Sla de huidige versie op als los offline HTML-bestand. Dit werkt de geïnstalleerde app niet bij. Download opnieuw voor een nieuwere versie.",
+    "fixedVersion": "Het HTML-bestand werkt zichzelf nooit automatisch bij, ook niet online. Download opnieuw voor een nieuwere versie.",
+    "author": "TaiOne klinkt als Taiwan. Als deze kleine hulpmiddelen je dag iets makkelijker maken, hoop ik dat ze Taiwan ook iets dichterbij brengen.",
+    "feedback": "Probleem melden / suggestie / wens",
+    "checkUpdate": "Controleren op updates en installeren",
+    "checking": "Controleren…",
+    "latest": "Je gebruikt al de nieuwste versie.",
+    "updated": "Update opgeslagen. Wordt toegepast bij de volgende keer openen.",
+    "updateFailed": "Update mislukt. Probeer opnieuw met internetverbinding.",
+    "summaryTemplate": "NL Transitievergoeding ({year})\nDienstverband: {start} t/m {end} ({tenure})\nBruto mnd incl.: {monthly}\nWettelijke transitievergoeding: {severance}\nOpzegtermijn werkgever: {empNotice} mnd · werknemer: {eeNotice} mnd"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const CAPS_BY_YEAR = Object.freeze({
+  2025: 98000,
+  2026: 102000
+});
+
+const DEFAULT_CONFIG = Object.freeze({
+  schemaVersion: 1,
+  baseMonthly: 4000,
+  includeHolidayPay: true,
+  include13thMonth: false,
+  ruleYear: 2026,
+  startDate: '2021-07-01',
+  endDate: '2026-06-30'
+});
+
+function parseIsoDate(str) {
+  if (typeof str !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  if (y < 1950 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return { y, m: mo, d };
+}
+
+function formatIsoDate({ y, m, d }) {
+  return String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+
+function daysInMonth(y, m) {
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+function addDays(dateObj, delta) {
+  const dt = new Date(Date.UTC(dateObj.y, dateObj.m - 1, dateObj.d + delta));
+  return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+}
+
+function addMonthsClamped(dateObj, deltaMonths) {
+  const total = dateObj.y * 12 + (dateObj.m - 1) + deltaMonths;
+  const ny = Math.floor(total / 12);
+  const nm = ((total % 12) + 12) % 12 + 1;
+  const nd = Math.min(dateObj.d, daysInMonth(ny, nm));
+  return { y: ny, m: nm, d: nd };
+}
+
+function diffDays(a, b) {
+  return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
+}
+
+function shiftStartByYears(endIso, years) {
+  const end = parseIsoDate(endIso);
+  if (!end) return DEFAULT_CONFIG.startDate;
+  const endExclusive = addDays(end, 1);
+  const start = addMonthsClamped(endExclusive, -Math.max(0, Math.round(years)) * 12);
+  return formatIsoDate(start);
+}
+
+function computeServiceDuration(startIso, endIso) {
+  const start = parseIsoDate(startIso);
+  const end = parseIsoDate(endIso);
+  if (!start || !end) {
+    return { valid: false, reason: 'invalid-date', years: 0, months: 0, days: 0, monthDays: 30, totalDays: 0, exactYears: 0 };
+  }
+  const endExclusive = addDays(end, 1);
+  const totalDays = diffDays(start, endExclusive);
+  if (totalDays <= 0) {
+    return { valid: false, reason: 'end-before-start', years: 0, months: 0, days: 0, monthDays: 30, totalDays: 0, exactYears: 0 };
+  }
+
+  let years = Math.max(0, endExclusive.y - start.y - 1);
+  while (diffDays(addMonthsClamped(start, (years + 1) * 12), endExclusive) >= 0) {
+    years++;
+  }
+  const afterYears = addMonthsClamped(start, years * 12);
+
+  let months = 0;
+  while (months < 11 && diffDays(addMonthsClamped(afterYears, months + 1), endExclusive) >= 0) {
+    months++;
+  }
+  const afterMonths = addMonthsClamped(afterYears, months);
+  const days = Math.max(0, diffDays(afterMonths, endExclusive));
+  const monthDays = Math.max(28, diffDays(afterMonths, addMonthsClamped(afterMonths, 1)));
+  const exactYears = years + (months + days / monthDays) / 12;
+
+  return { valid: true, reason: null, years, months, days, monthDays, totalDays, exactYears };
+}
+
+function computeNoticePeriod(years, valid) {
+  if (!valid) {
+    return { employerMonths: 0, employeeMonths: 0, tierIndex: -1 };
+  }
+  let employerMonths = 1;
+  let tierIndex = 0;
+  if (years >= 15) {
+    employerMonths = 4;
+    tierIndex = 3;
+  } else if (years >= 10) {
+    employerMonths = 3;
+    tierIndex = 2;
+  } else if (years >= 5) {
+    employerMonths = 2;
+    tierIndex = 1;
+  }
+  return { employerMonths, employeeMonths: 1, tierIndex };
+}
+
+function computeLatestNoticeDate(endIso, noticeMonths) {
+  const end = parseIsoDate(endIso);
+  if (!end || noticeMonths <= 0) return null;
+  const target = addMonthsClamped({ y: end.y, m: end.m, d: 1 }, -noticeMonths);
+  return formatIsoDate({ y: target.y, m: target.m, d: daysInMonth(target.y, target.m) });
+}
+
+function normalizeConfig(raw = {}) {
+  const baseRaw = Number(raw.baseMonthly);
+  const baseMonthly = Number.isFinite(baseRaw) ? Math.min(500000, Math.max(0, Math.round(baseRaw * 100) / 100)) : DEFAULT_CONFIG.baseMonthly;
+  const includeHolidayPay = typeof raw.includeHolidayPay === 'boolean' ? raw.includeHolidayPay : DEFAULT_CONFIG.includeHolidayPay;
+  const include13thMonth = typeof raw.include13thMonth === 'boolean' ? raw.include13thMonth : DEFAULT_CONFIG.include13thMonth;
+  const ruleYear = Number(raw.ruleYear) === 2025 ? 2025 : 2026;
+  const startDate = parseIsoDate(raw.startDate) ? raw.startDate : DEFAULT_CONFIG.startDate;
+  const endDate = parseIsoDate(raw.endDate) ? raw.endDate : DEFAULT_CONFIG.endDate;
+  return {
+    schemaVersion: 1,
+    baseMonthly,
+    includeHolidayPay,
+    include13thMonth,
+    ruleYear,
+    startDate,
+    endDate
+  };
+}
+
+function calculateSeverance(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const duration = computeServiceDuration(config.startDate, config.endDate);
+  const holidayFactor = config.includeHolidayPay ? 0.08 : 0;
+  const thirteenthFactor = config.include13thMonth ? (1 / 12) : 0;
+  const holidayAmount = config.baseMonthly * holidayFactor;
+  const thirteenthAmount = config.baseMonthly * thirteenthFactor;
+  const effectiveMonthly = config.baseMonthly + holidayAmount + thirteenthAmount;
+  const annualGross = effectiveMonthly * 12;
+
+  const accrualPerYear = effectiveMonthly / 3;
+  const accrualPerMonth = accrualPerYear / 12;
+  const rawSeverance = duration.valid
+    ? (duration.years * accrualPerYear) + ((duration.months + duration.days / duration.monthDays) * accrualPerMonth)
+    : 0;
+
+  const statutoryCap = CAPS_BY_YEAR[config.ruleYear];
+  const highEarnerCapActive = annualGross > statutoryCap;
+  const appliedCap = highEarnerCapActive ? annualGross : statutoryCap;
+  const isCapped = duration.valid && rawSeverance > appliedCap;
+  const cappedRaw = duration.valid ? Math.min(rawSeverance, appliedCap) : 0;
+  const severance = Math.round(cappedRaw * 100) / 100;
+  const uncappedSeverance = Math.round(rawSeverance * 100) / 100;
+  const monthsOfSalary = effectiveMonthly > 0 ? severance / effectiveMonthly : 0;
+
+  const notice = computeNoticePeriod(duration.years, duration.valid);
+  const latestNoticeDate = computeLatestNoticeDate(config.endDate, notice.employerMonths);
+  const capProgress = appliedCap > 0 ? Math.min(1, severance / appliedCap) : 0;
+
+  let status = 'ok';
+  if (!duration.valid) status = 'invalid';
+  else if (isCapped) status = highEarnerCapActive ? 'cap-annual' : 'cap-statutory';
+
+  return {
+    config,
+    duration,
+    holidayAmount,
+    thirteenthAmount,
+    effectiveMonthly,
+    annualGross,
+    accrualPerYear,
+    accrualPerMonth,
+    statutoryCap,
+    highEarnerCapActive,
+    appliedCap,
+    isCapped,
+    rawSeverance: uncappedSeverance,
+    severance,
+    monthsOfSalary,
+    capProgress,
+    notice,
+    latestNoticeDate,
+    status
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    CAPS_BY_YEAR,
+    DEFAULT_CONFIG,
+    parseIsoDate,
+    formatIsoDate,
+    daysInMonth,
+    shiftStartByYears,
+    computeServiceDuration,
+    computeNoticePeriod,
+    computeLatestNoticeDate,
+    normalizeConfig,
+    calculateSeverance
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'nl-transitie-pay.language';
+const stateKey = 'nl-transitie-pay.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:nl-transitie-pay:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:nl-transitie-pay:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:nl-transitie-pay:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount, decimals = 2) {
+  const locale = currentLang() === 'nl' ? 'nl-NL' : 'en-GB';
+  const num = Number(amount || 0);
+  return '€ ' + num.toLocaleString(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function formatNumber(amount, decimals = 2) {
+  const locale = currentLang() === 'nl' ? 'nl-NL' : 'en-GB';
+  return Number(amount || 0).toLocaleString(locale, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals
+  });
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'nl-transitie-pay', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:nl-transitie-pay:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:nl-transitie-pay:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderTimeline(res) {
+  const svg = el('timelineSvg');
+  if (!svg) return;
+  const code = currentLang();
+  const unit = messages[code].noticeMonthUnit;
+  const yr = code === 'nl' ? 'j' : 'y';
+  const W = 640;
+  const padX = 16;
+  const gap = 8;
+  const tiers = [
+    { range: `0–5${yr}`, notice: `1 ${unit}` },
+    { range: `5–10${yr}`, notice: `2 ${unit}` },
+    { range: `10–15${yr}`, notice: `3 ${unit}` },
+    { range: `15+${yr}`, notice: `4 ${unit}` }
+  ];
+  const cardW = (W - padX * 2 - gap * 3) / 4;
+  const nodes = [];
+
+  // Tier boxes
+  for (let i = 0; i < tiers.length; i++) {
+    const x = padX + i * (cardW + gap);
+    const active = res.duration.valid && res.notice.tierIndex === i;
+    nodes.push(svgEl('rect', {
+      x, y: 12, width: cardW, height: 50, rx: 9,
+      fill: active ? '#1e4b5c' : '#fffef9',
+      stroke: active ? '#1e4b5c' : '#e2e0d5',
+      'stroke-width': active ? 2 : 1
+    }));
+    nodes.push(svgEl('text', {
+      x: x + cardW / 2, y: 31,
+      'text-anchor': 'middle',
+      fill: active ? '#d6e7ee' : '#55626a',
+      'font-size': 11,
+      'font-weight': 600
+    }, tiers[i].range));
+    nodes.push(svgEl('text', {
+      x: x + cardW / 2, y: 50,
+      'text-anchor': 'middle',
+      fill: active ? '#ffffff' : '#222a2e',
+      'font-size': 14,
+      'font-weight': 700
+    }, tiers[i].notice));
+  }
+
+  // Cap progress bar at bottom (0% .. 100% of applied cap)
+  const barY = 78;
+  const barW = W - padX * 2;
+  nodes.push(svgEl('rect', {
+    x: padX, y: barY, width: barW, height: 10, rx: 5,
+    fill: '#e2e0d5'
+  }));
+  const fillW = Math.max(res.duration.valid ? 6 : 0, Math.round(barW * res.capProgress));
+  if (fillW > 0) {
+    nodes.push(svgEl('rect', {
+      x: padX, y: barY, width: fillW, height: 10, rx: 5,
+      fill: res.isCapped ? '#a35714' : '#1e4b5c'
+    }));
+  }
+  const pct = Math.round(res.capProgress * 100);
+  nodes.push(svgEl('text', {
+    x: padX, y: 102,
+    'text-anchor': 'start',
+    fill: '#55626a',
+    'font-size': 10.5
+  }, `0%`));
+  nodes.push(svgEl('text', {
+    x: W - padX, y: 102,
+    'text-anchor': 'end',
+    fill: res.isCapped ? '#a35714' : '#55626a',
+    'font-size': 10.5,
+    'font-weight': res.isCapped ? 700 : 500
+  }, `${pct}% · ${formatEur(res.appliedCap, 0)}`));
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateSeverance(state);
+  state = res.config;
+
+  // Status pill
+  const pill = el('statusPill');
+  const statusMap = {
+    ok: t.statusOk,
+    'cap-statutory': t.statusCapStatutory,
+    'cap-annual': t.statusCapAnnual,
+    invalid: t.statusInvalid
+  };
+  pill.dataset.status = res.status;
+  pill.textContent = statusMap[res.status];
+
+  // Hero output
+  el('severanceValue').textContent = formatEur(res.severance, 2);
+  if (res.duration.valid) {
+    el('monthsApprox').textContent = t.monthsSalaryApprox.replace('{n}', formatNumber(res.monthsOfSalary, 2));
+    el('employerNoticeValue').textContent = `${res.notice.employerMonths} ${t.noticeMonthUnit}`;
+    el('employeeNoticeValue').textContent = `${res.notice.employeeMonths} ${t.noticeMonthUnit}`;
+    el('tenureValue').textContent = t.tenureShort
+      .replace('{y}', String(res.duration.years))
+      .replace('{m}', String(res.duration.months))
+      .replace('{d}', String(res.duration.days));
+    el('tierNote').textContent = res.latestNoticeDate
+      ? t.tierNote.replace('{date}', res.latestNoticeDate)
+      : t.tierNoteNone;
+  } else {
+    el('monthsApprox').textContent = t.invalidTenure;
+    el('employerNoticeValue').textContent = '—';
+    el('employeeNoticeValue').textContent = '—';
+    el('tenureValue').textContent = '—';
+    el('tierNote').textContent = t.tierNoteNone;
+  }
+
+  // Inputs sync
+  const salaryEl = el('salary');
+  if (document.activeElement !== salaryEl) salaryEl.value = String(state.baseMonthly);
+  el('holidayPayBtn').setAttribute('aria-pressed', String(state.includeHolidayPay));
+  el('thirteenthBtn').setAttribute('aria-pressed', String(state.include13thMonth));
+  el('effMonthlyNote').textContent = t.effMonthlyLine.replace('{amt}', formatEur(res.effectiveMonthly, 2));
+
+  const startEl = el('startDate');
+  if (document.activeElement !== startEl) startEl.value = state.startDate;
+  const endEl = el('endDate');
+  if (document.activeElement !== endEl) endEl.value = state.endDate;
+
+  // Quick tenure active state (highlight when exact year match with 0m 0d)
+  for (const btn of document.querySelectorAll('[data-years]')) {
+    const yrs = Number(btn.dataset.years);
+    const exact = res.duration.valid && res.duration.years === yrs && res.duration.months === 0 && res.duration.days === 0;
+    btn.setAttribute('aria-pressed', String(exact));
+  }
+  for (const btn of document.querySelectorAll('[data-year]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.year) === state.ruleYear));
+  }
+
+  // Breakdown cells
+  el('bdEffMonthly').textContent = formatEur(res.effectiveMonthly, 2);
+  el('bdAccrualYr').textContent = formatEur(res.accrualPerYear, 2);
+  el('bdAppliedCap').textContent = formatEur(res.appliedCap, 0);
+  el('bdRawAmount').textContent = formatEur(res.rawSeverance, 2);
+
+  renderTimeline(res);
+}
+
+// Event wiring
+function updateSalary(next) {
+  state = normalizeConfig({ ...state, baseMonthly: next });
+  saveState();
+  render();
+}
+
+el('salaryDown').onclick = () => updateSalary(Math.max(0, state.baseMonthly - 100));
+el('salaryUp').onclick = () => updateSalary(Math.min(500000, state.baseMonthly + 100));
+el('salary').oninput = () => {
+  const v = Number(el('salary').value);
+  if (Number.isFinite(v) && v >= 0) updateSalary(v);
+};
+el('salary').onblur = () => { el('salary').value = String(state.baseMonthly); };
+
+el('holidayPayBtn').onclick = () => {
+  state = normalizeConfig({ ...state, includeHolidayPay: !state.includeHolidayPay });
+  saveState();
+  render();
+};
+
+el('thirteenthBtn').onclick = () => {
+  state = normalizeConfig({ ...state, include13thMonth: !state.include13thMonth });
+  saveState();
+  render();
+};
+
+el('startDate').onchange = () => {
+  if (!parseIsoDate(el('startDate').value)) {
+    el('startDate').value = state.startDate;
+    return;
+  }
+  state = normalizeConfig({ ...state, startDate: el('startDate').value });
+  saveState();
+  render();
+};
+
+el('endDate').onchange = () => {
+  if (!parseIsoDate(el('endDate').value)) {
+    el('endDate').value = state.endDate;
+    return;
+  }
+  state = normalizeConfig({ ...state, endDate: el('endDate').value });
+  saveState();
+  render();
+};
+
+for (const btn of document.querySelectorAll('[data-years]')) {
+  btn.onclick = () => {
+    const yrs = Number(btn.dataset.years);
+    const nextStart = shiftStartByYears(state.endDate, yrs);
+    state = normalizeConfig({ ...state, startDate: nextStart });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-year]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, ruleYear: Number(btn.dataset.year) });
+    saveState();
+    render();
+  };
+}
+
+el('copySummary').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = calculateSeverance(state);
+  const tenure = res.duration.valid
+    ? t.tenureShort.replace('{y}', String(res.duration.years)).replace('{m}', String(res.duration.months)).replace('{d}', String(res.duration.days))
+    : '—';
+  const text = t.summaryTemplate
+    .replace('{year}', String(state.ruleYear))
+    .replace('{start}', state.startDate)
+    .replace('{end}', state.endDate)
+    .replace('{tenure}', tenure)
+    .replace('{monthly}', formatEur(res.effectiveMonthly, 2))
+    .replace('{severance}', formatEur(res.severance, 2))
+    .replace('{empNotice}', String(res.notice.employerMonths))
+    .replace('{eeNotice}', String(res.notice.employeeMonths));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_CONFIG);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'nl-transitie-pay-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
