@@ -54,3 +54,33 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs nl-transitie-pay
 - **公關佇列**：已透過 `publish-app.mjs nl-transitie-pay --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 本機候選增量
+
+phase6 wave5 NL-TRANSITIE-PAY-P3-001 無效日期仍醒目列出零額 local_candidate。Chrome 網頁、離線與邊界恢復證據見 _codex-review/lifecycle-20261229/phase6/wave5/T4/nl-transitie-pay.json。保留既有工作，未提交、發布或獨立驗收。
+
+## 本機交接
+
+phase9 T4 v003 本機靜態增量。0 錯誤、9 警告 → 0 錯誤、2 警告。LAW_META、複核期限缺完整適用起訖、原始複核日及官方依據，兩項保留待查。 Chrome 桌機與手機尺寸、網頁與離線證據見 _codex-review/lifecycle-20261229/phase9/T4/nl-transitie-pay.json。未提交、發布或獨立驗收。
+
+## v003 A 軌 `calculator-kit` 同位取代紀錄（2027-01-01）
+- **架構換代**：保留既有 `v003` 未提交成果（`NL-TRANSITIE-PAY-P3-001` 無效日期撤回 `'—'`、`data-region="NL"`、`#language` 收進「？」彈窗、R170 `minmax(0, 1fr)`），完成 `calculator-kit v1.1.0` 單庫自足同位取代。
+- **新增／編譯產物**：`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/{descriptor.json,calculator-kit.lock.json,calc-kit.css,runtime/*.mjs}`、`tools/oracles/index.json`（12 筆獨立 Oracle，涵蓋 `LAW-SPEC.md` 全部 5 筆算例）、`tools/batch-profile.json`、`tools/batch-probes.mjs`；`calc.js` 改為呼叫 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 之單一引擎薄轉接層並匯出單一來源 `LAW_META`。
+- **Parity Matrix（零功能閹割）**：
+  - `NL-01..NL-03`（月薪 EUR 0–500k、+8% vakantiegeld、+1/12 第 13 月）：`preserved`（精確 `BigInt` 有理數 `1200/1296/1300/1396`）
+  - `NL-04`（含終止日 UTC 年資與 `monthDays`）：`preserved`（核心 span/tenure 委派 `CalculatorKit.computeDateSpan` & `computeCompletedTenure`；`endExclusive`/`monthDays` 暫留薄轉接層，已提案 **`R319`**）
+  - `NL-05`（Art. 7:673 BW 比例公式）：`improved`（消除 IEEE-754 浮點中間捨入誤差，單次 `HALF_UP` 至歐分）
+  - `NL-06..NL-07`（2025 €98,000 / 2026 €102,000 `ruleSets`＋高薪 1× 年薪例外）：`preserved`
+  - `NL-08..NL-09`（Art. 7:672 BW 1/2/3/4 月通知階梯、月末最晚通知日、快捷年資 2/5/10/15y）：`preserved`
+  - `NL-10`（無效日期撤回 `'—'`，含 `bdRawAmount`）：`improved`
+  - `NL-11`（`LAW_META`＋`reviewDue: 2027-01-01` 黃條提醒，不順延覆核日）：`improved`（清零最後 2 則 lint 警告）
+  - `NL-12`（`nl-transitie-pay.state.v1` 無損遷移至 `state.v2`＋雙向回退鏡像、跨分頁 CAS `storage` 監聽）：`improved`
+  - `NL-13..NL-14`（`nl`/`en` 雙語、`#share`/`#moreApps`/`#feedback` 位置、SVG 階梯圖、Copy/Reset+Undo、`sw.js` 雙快取、重建 `offline.html`）：`preserved`
+- **版面與評審團 2.1 自評**：`1280×800` 升級為雙欄一屏零捲動（`scrollW=1280, scrollH=800, headerH=44`）；`390×844` 單行頂列（`headerH=44, scrollW=390, tinyBtns=[]`）、`.hero-stats` 三欄對稱；`dialog #language` 滿寬；自評 **94 / 100**（0 P0 / 0 P1）。
+- **驗收證據（全綠）**：
+  - `node tools/check-law-spec.mjs nl-transitie-pay --require-r0-verified`：`ok: true`（`R0-VERIFIED`, 5 spot checks）
+  - 三方對拍（舊引擎 × 新引擎 × 獨立 BigInt Oracle）：**2,500 / 2,500**（0 regressions / 0 bothWrong / 0 unresolved / 1,500 metamorphic checks PASS / bidirectional rollback drill PASS / corrupt v1 & future v99 preservation PASS / dynamic M14 boundary mutation PASS）
+  - `node --test tools/verify.mjs`：**22 / 22 PASS**
+  - `node tools/verify-calc-app.mjs nl-transitie-pay --require-law-spec --smoke`：**PASS**（12 Oracles、8 R230 checks、`0 error / 0 warn` strict lint、`8/8` smoke gates）
+- **母版缺口提案**：已免詢問投遞 **`R319`**（id `3480`）——建議 `calculator-kit` 補齊 `date.tenure` 之 `includeEnd`／`monthDays`、`date.addMonthsClamped`、`date.endOfMonth` 與 `$in.<date>.<prop>`（關聯 `R287/R289/R295/R303/R306/R308/R311`），並註記 Rijksoverheid 官方零星天數採「實領薪資/月薪」與實曆月天數 `days/monthDays` 之微差待下次 R0 覆核統一。
+- **備註**：未修改 `webapp-kit` 共用庫；`regional-inventory.json` 待主線統一更新。

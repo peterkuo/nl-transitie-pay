@@ -3,6 +3,7 @@
 const el = id => document.getElementById(id);
 const storageKey = 'nl-transitie-pay.language';
 const stateKey = 'nl-transitie-pay.state.v1';
+const stateStore = createStorageController();
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
@@ -41,11 +42,8 @@ function showToast(message, options = {}) {
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
-    return normalizeConfig(parsed);
+    const loaded = stateStore.load();
+    return normalizeConfig(loaded?.state || DEFAULT_CONFIG);
   } catch {
     return normalizeConfig(DEFAULT_CONFIG);
   }
@@ -53,11 +51,27 @@ function loadState() {
 
 function saveState() {
   try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+    const payload = { ...normalizeConfig(state), schemaVersion: 2 };
+    const res = stateStore.save(payload);
+    if (res && res.conflict && res.reason !== 'corrupt-v2-preserved' && res.reason !== 'invalid-v2-preserved') {
+      const t = messages[currentLang()];
+      if (res.externalState) {
+        state = normalizeConfig(res.externalState);
+        render();
+      }
+      showToast(t.storageConflictNotice, { durationMs: 3600 });
+    }
   } catch {
     // Ignore storage quota or private mode restrictions cleanly.
   }
 }
+
+window.addEventListener('storage', event => {
+  if (event.key === stateKey || event.key === STORAGE_KEYS.stateV2) {
+    state = loadState();
+    render();
+  }
+});
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
@@ -272,7 +286,7 @@ function render() {
   pill.textContent = statusMap[res.status];
 
   // Hero output
-  el('severanceValue').textContent = formatEur(res.severance, 2);
+  el('severanceValue').textContent = res.duration.valid ? formatEur(res.severance, 2) : '—';
   if (res.duration.valid) {
     el('monthsApprox').textContent = t.monthsSalaryApprox.replace('{n}', formatNumber(res.monthsOfSalary, 2));
     el('employerNoticeValue').textContent = `${res.notice.employerMonths} ${t.noticeMonthUnit}`;
@@ -318,7 +332,12 @@ function render() {
   el('bdEffMonthly').textContent = formatEur(res.effectiveMonthly, 2);
   el('bdAccrualYr').textContent = formatEur(res.accrualPerYear, 2);
   el('bdAppliedCap').textContent = formatEur(res.appliedCap, 0);
-  el('bdRawAmount').textContent = formatEur(res.rawSeverance, 2);
+  el('bdRawAmount').textContent = res.duration.valid ? formatEur(res.rawSeverance, 2) : '—';
+
+  const reviewBanner = el('reviewDueBanner');
+  if (reviewBanner) {
+    reviewBanner.hidden = !isLawReviewDue().due;
+  }
 
   renderTimeline(res);
 }

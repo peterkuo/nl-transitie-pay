@@ -1,0 +1,673 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "nl-transitie-pay",
+  "cases": [
+    {
+      "id": "NL-LAW-SPEC-01",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#Case-1",
+        "S1:Rijksoverheid-2026"
+      ],
+      "input": {
+        "baseMonthly": "4500.00",
+        "includeHolidayPay": false,
+        "include13thMonth": false,
+        "startDate": "2020-07-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "serviceYears": "6",
+        "serviceMonths": "0",
+        "serviceDays": "0",
+        "effectiveMonthlyCents": "450000",
+        "accrualPerYearCents": "150000",
+        "appliedCapCents": "10200000",
+        "rawSeveranceCents": "900000",
+        "severanceCents": "900000",
+        "isCapped": false,
+        "highEarnerCapActive": false,
+        "employerNoticeMonths": "2",
+        "employeeNoticeMonths": "1",
+        "capStatus": "ok"
+      },
+      "derivation": [
+        "EUR 4,500/mo gross (incl. 8% holiday already entered), 6 full years (2020-07-01..2026-06-30 incl.)",
+        "Accrual/year = 4,500 / 3 = EUR 1,500.00; 6 * 1,500 = EUR 9,000.00 (900,000 cents)",
+        "2026 cap = max(102,000, 54,000) = EUR 102,000.00; employer notice (5..9y) = 2 mo"
+      ]
+    },
+    {
+      "id": "NL-LAW-SPEC-02",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#Case-2",
+        "S1:Rijksoverheid-2026",
+        "S2:Art-7-673-BW"
+      ],
+      "input": {
+        "baseMonthly": "3600.00",
+        "includeHolidayPay": false,
+        "include13thMonth": false,
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "serviceYears": "0",
+        "serviceMonths": "6",
+        "serviceDays": "0",
+        "effectiveMonthlyCents": "360000",
+        "accrualPerYearCents": "120000",
+        "severanceCents": "60000",
+        "employerNoticeMonths": "1",
+        "capStatus": "ok"
+      },
+      "derivation": [
+        "EUR 3,600/mo gross, 6 full months (0.5 years: 2026-01-01..2026-06-30 incl.)",
+        "0.5 * (3,600 / 3) = 0.5 * 1,200 = EUR 600.00 (60,000 cents)",
+        "Employer notice (<5y) = 1 mo"
+      ]
+    },
+    {
+      "id": "NL-LAW-SPEC-03",
+      "kind": "cap-boundary",
+      "origin": "official-example",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#Case-3",
+        "S1:Rijksoverheid-2026"
+      ],
+      "input": {
+        "baseMonthly": "8000.00",
+        "includeHolidayPay": false,
+        "include13thMonth": false,
+        "startDate": "1986-07-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "serviceYears": "40",
+        "annualGrossCents": "9600000",
+        "appliedCapCents": "10200000",
+        "rawSeveranceCents": "10666667",
+        "severanceCents": "10200000",
+        "highEarnerCapActive": false,
+        "isCapped": true,
+        "employerNoticeMonths": "4",
+        "capStatus": "cap-statutory"
+      },
+      "derivation": [
+        "EUR 8,000/mo -> annual EUR 96,000 < EUR 102,000 2026 statutory cap",
+        "40 * (8,000 / 3) = EUR 106,666.666... (10,666,667 cents) -> capped at EUR 102,000.00 (10,200,000 cents)",
+        "Employer notice (15y+) = 4 mo"
+      ]
+    },
+    {
+      "id": "NL-LAW-SPEC-04",
+      "kind": "high-earner-cap",
+      "origin": "official-example",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#Case-4",
+        "S1:Rijksoverheid-2026",
+        "S2:Art-7-673-lid-2-BW"
+      ],
+      "input": {
+        "baseMonthly": "10000.00",
+        "includeHolidayPay": false,
+        "include13thMonth": false,
+        "startDate": "1986-07-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "serviceYears": "40",
+        "annualGrossCents": "12000000",
+        "appliedCapCents": "12000000",
+        "rawSeveranceCents": "13333333",
+        "severanceCents": "12000000",
+        "highEarnerCapActive": true,
+        "isCapped": true,
+        "employerNoticeMonths": "4",
+        "capStatus": "cap-annual"
+      },
+      "derivation": [
+        "EUR 10,000/mo -> annual EUR 120,000 > EUR 102,000 statutory cap, so cap = 1x annual gross = EUR 120,000.00",
+        "40 * (10,000 / 3) = EUR 133,333.33 -> capped at EUR 120,000.00 (12,000,000 cents)"
+      ]
+    },
+    {
+      "id": "NL-LAW-SPEC-05",
+      "kind": "official-spot-check",
+      "origin": "official-example",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "docs/LAW-SPEC.md#Case-5",
+        "S1:Rijksoverheid-2026"
+      ],
+      "input": {
+        "baseMonthly": "4000.00",
+        "includeHolidayPay": true,
+        "include13thMonth": false,
+        "startDate": "2023-07-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "serviceYears": "3",
+        "holidayAmountCents": "32000",
+        "effectiveMonthlyCents": "432000",
+        "accrualPerYearCents": "144000",
+        "severanceCents": "432000",
+        "employerNoticeMonths": "1",
+        "capStatus": "ok"
+      },
+      "derivation": [
+        "Base EUR 4,000.00 + 8% vakantiegeld (EUR 320.00) = EUR 4,320.00/mo",
+        "3 full years * (4,320 / 3) = 3 * EUR 1,440.00 = EUR 4,320.00 (432,000 cents)"
+      ]
+    },
+    {
+      "id": "NL-HIST-5Y-DEFAULT",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "nl-transitie-pay/tools/verify.mjs",
+        "S1:Rijksoverheid-2026"
+      ],
+      "input": {
+        "baseMonthly": "4000.00",
+        "includeHolidayPay": true,
+        "include13thMonth": false,
+        "startDate": "2021-07-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "serviceYears": "5",
+        "serviceMonths": "0",
+        "serviceDays": "0",
+        "effectiveMonthlyCents": "432000",
+        "severanceCents": "720000",
+        "employerNoticeMonths": "2",
+        "employeeNoticeMonths": "1",
+        "noticeTierIndex": "1"
+      },
+      "derivation": [
+        "Default state: EUR 4,000 + 8% = EUR 4,320/mo, 2021-07-01..2026-06-30 incl. = 5y 0m 0d",
+        "5 * (4,320 / 3) = EUR 7,200.00; employer notice at 5y threshold = 2 mo (tierIndex 1)"
+      ]
+    },
+    {
+      "id": "NL-HIST-PARTIAL-JAN-31D",
+      "kind": "rounding-edge",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "nl-transitie-pay/tools/verify.mjs",
+        "S2:Art-7-673-BW"
+      ],
+      "input": {
+        "baseMonthly": "3600.00",
+        "includeHolidayPay": false,
+        "include13thMonth": false,
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-01-16",
+        "monthDays": "31"
+      },
+      "expected": {
+        "serviceYears": "0",
+        "serviceMonths": "0",
+        "serviceDays": "15",
+        "monthDays": "31",
+        "severanceCents": "4839",
+        "employerNoticeMonths": "1"
+      },
+      "derivation": [
+        "15 days in 31-day January at EUR 3,600/mo -> (3,600 / 36) * (15 / 31) = 1,500 / 31 = EUR 48.38709... -> HALF_UP EUR 48.39 (4,839 cents)"
+      ]
+    },
+    {
+      "id": "NL-HIST-CAP-2025",
+      "kind": "cap-boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-transitie-2025",
+      "evaluationDate": "2025-12-31",
+      "sourceRefs": [
+        "nl-transitie-pay/tools/verify.mjs",
+        "docs/LAW-SPEC.md#3.2"
+      ],
+      "input": {
+        "baseMonthly": "7500.00",
+        "includeHolidayPay": true,
+        "include13thMonth": false,
+        "startDate": "1986-01-01",
+        "endExclusive": "2026-01-01",
+        "monthDays": "31"
+      },
+      "expected": {
+        "serviceYears": "40",
+        "effectiveMonthlyCents": "810000",
+        "annualGrossCents": "9720000",
+        "statutoryCapCents": "9800000",
+        "appliedCapCents": "9800000",
+        "rawSeveranceCents": "10800000",
+        "severanceCents": "9800000",
+        "highEarnerCapActive": false,
+        "isCapped": true,
+        "capStatus": "cap-statutory"
+      },
+      "derivation": [
+        "2025 ruleSet cap = EUR 98,000; EUR 7,500 + 8% = EUR 8,100/mo -> annual EUR 97,200 < 98,000",
+        "40 * (8,100 / 3) = EUR 108,000 -> capped at EUR 98,000.00 (9,800,000 cents)"
+      ]
+    },
+    {
+      "id": "NL-HIST-CAP-2026-CROSSYEAR",
+      "kind": "cap-boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "nl-transitie-pay/tools/verify.mjs",
+        "S1:Rijksoverheid-2026"
+      ],
+      "input": {
+        "baseMonthly": "7500.00",
+        "includeHolidayPay": true,
+        "include13thMonth": false,
+        "startDate": "1987-01-01",
+        "endExclusive": "2027-01-01",
+        "monthDays": "31"
+      },
+      "expected": {
+        "serviceYears": "40",
+        "statutoryCapCents": "10200000",
+        "appliedCapCents": "10200000",
+        "severanceCents": "10200000",
+        "capStatus": "cap-statutory"
+      },
+      "derivation": [
+        "2026 ruleSet cap = EUR 102,000 effective 2026-01-01; annual EUR 97,200 < 102,000",
+        "40 * 2,700 = EUR 108,000 -> capped at EUR 102,000.00 (10,200,000 cents)"
+      ]
+    },
+    {
+      "id": "NL-EDGE-13TH-MONTH-EXACT",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:Rijksoverheid-2026",
+        "S2:Art-7-673-BW"
+      ],
+      "input": {
+        "baseMonthly": "3600.00",
+        "includeHolidayPay": false,
+        "include13thMonth": true,
+        "startDate": "2023-01-01",
+        "endExclusive": "2026-01-01",
+        "monthDays": "31"
+      },
+      "expected": {
+        "thirteenthAmountCents": "30000",
+        "effectiveMonthlyCents": "390000",
+        "accrualPerYearCents": "130000",
+        "severanceCents": "390000",
+        "employerNoticeMonths": "1"
+      },
+      "derivation": [
+        "Fixed 13th month = 3,600 / 12 = EUR 300.00/mo -> effective EUR 3,900.00/mo",
+        "3 full years * (3,900 / 3) = EUR 3,900.00 (390,000 cents) exact"
+      ]
+    },
+    {
+      "id": "NL-EDGE-BOTH-EXTRAS-EXACT",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:Rijksoverheid-2026",
+        "S2:Art-7-673-BW"
+      ],
+      "input": {
+        "baseMonthly": "3000.00",
+        "includeHolidayPay": true,
+        "include13thMonth": true,
+        "startDate": "2024-01-01",
+        "endExclusive": "2026-01-01",
+        "monthDays": "31"
+      },
+      "expected": {
+        "holidayAmountCents": "24000",
+        "thirteenthAmountCents": "25000",
+        "effectiveMonthlyCents": "349000",
+        "annualGrossCents": "4188000",
+        "accrualPerYearCents": "116333",
+        "rawSeveranceCents": "232667",
+        "severanceCents": "232667"
+      },
+      "derivation": [
+        "Base EUR 3,000 + 8% (EUR 240) + 1/12 (EUR 250) = EUR 3,490.00/mo (annual EUR 41,880.00)",
+        "Accrual/yr = 3,490 / 3 = EUR 1,163.333... (116,333 cents)",
+        "2 years = 2 * 3,490 / 3 = 6,980 / 3 = EUR 2,326.666... -> HALF_UP EUR 2,326.67 (232,667 cents)"
+      ]
+    },
+    {
+      "id": "NL-EDGE-ZERO-SALARY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "nl-transitie-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2:Art-7-673-BW",
+        "S2:Art-7-672-BW"
+      ],
+      "input": {
+        "baseMonthly": "0.00",
+        "includeHolidayPay": true,
+        "include13thMonth": true,
+        "startDate": "2021-07-01",
+        "endExclusive": "2026-07-01",
+        "monthDays": "30"
+      },
+      "expected": {
+        "severanceCents": "0",
+        "monthsOfSalaryHundredths": "0",
+        "capProgressBps": "0",
+        "employerNoticeMonths": "2",
+        "employeeNoticeMonths": "1",
+        "capStatus": "ok"
+      },
+      "derivation": [
+        "Zero salary avoids divide-by-zero in monthsOfSalaryHundredths -> 0",
+        "Employer notice still reflects 5y tenure = 2 mo"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "NL-TRANSITIE-AMOUNT-001: EUR gross monthly salary with 2 decimals, dot decimal, strict grouping, 0..500,000.00",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "50000000",
+      "grouped": [
+        "4,000.50",
+        400050
+      ],
+      "extra": [
+        [
+          "500000.00",
+          50000000
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "4000,50",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "baseMonthlyField": {
+        "basis": "NL-TRANSITIE-FIELD-SALARY-001: Invalid salary retracts severanceCents and recovers cleanly",
+        "field": "baseMonthly",
+        "outputId": "severanceCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4000.00",
+          720000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.234",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "0.00",
+            0
+          ],
+          [
+            "4000.00",
+            720000
+          ]
+        ]
+      },
+      "endExclusiveField": {
+        "basis": "NL-TRANSITIE-FIELD-DATE-001: End before start or nonexistent calendar day retracts severanceCents and recovers cleanly",
+        "field": "endExclusive",
+        "outputId": "severanceCents",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2026-07-01",
+          720000
+        ],
+        "cases": [
+          [
+            "2021-07-01",
+            null
+          ],
+          [
+            "2021-06-30",
+            null
+          ],
+          [
+            "2026-02-29",
+            null
+          ],
+          [
+            "",
+            null
+          ],
+          [
+            "2026-07-01",
+            720000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "noticeTier5Years": {
+        "basis": "NL-ART-7-672-5Y: Employer statutory notice rises from 1 to 2 months at exactly 5 completed years",
+        "field": "startDate",
+        "outputId": "employerNoticeMonths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "startDate": "2021-07-02",
+            "endExclusive": "2026-07-01"
+          },
+          1
+        ],
+        "at": [
+          {
+            "startDate": "2021-07-01",
+            "endExclusive": "2026-07-01"
+          },
+          2
+        ],
+        "after": [
+          {
+            "startDate": "2021-06-30",
+            "endExclusive": "2026-07-01"
+          },
+          2
+        ]
+      },
+      "noticeTier10Years": {
+        "basis": "NL-ART-7-672-10Y: Employer statutory notice rises from 2 to 3 months at exactly 10 completed years",
+        "field": "startDate",
+        "outputId": "employerNoticeMonths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "startDate": "2016-07-02",
+            "endExclusive": "2026-07-01"
+          },
+          2
+        ],
+        "at": [
+          {
+            "startDate": "2016-07-01",
+            "endExclusive": "2026-07-01"
+          },
+          3
+        ],
+        "after": [
+          {
+            "startDate": "2016-06-30",
+            "endExclusive": "2026-07-01"
+          },
+          3
+        ]
+      },
+      "noticeTier15Years": {
+        "basis": "NL-ART-7-672-15Y: Employer statutory notice rises from 3 to 4 months at exactly 15 completed years",
+        "field": "startDate",
+        "outputId": "employerNoticeMonths",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "startDate": "2011-07-02",
+            "endExclusive": "2026-07-01"
+          },
+          3
+        ],
+        "at": [
+          {
+            "startDate": "2011-07-01",
+            "endExclusive": "2026-07-01"
+          },
+          4
+        ],
+        "after": [
+          {
+            "startDate": "2011-06-30",
+            "endExclusive": "2026-07-01"
+          },
+          4
+        ]
+      },
+      "statutoryCapYearBoundary": {
+        "basis": "NL-ART-7-673-CAP-2025-2026: Statutory cap shifts from EUR 98,000 on 2025-12-31 to EUR 102,000 on 2026-01-01",
+        "field": "evaluationDate",
+        "outputId": "appliedCapCents",
+        "before": [
+          {
+            "evaluationDate": "2025-12-31",
+            "baseMonthly": "7500.00",
+            "includeHolidayPay": true,
+            "include13thMonth": false,
+            "startDate": "1986-01-01",
+            "endExclusive": "2026-01-01",
+            "monthDays": "31"
+          },
+          9800000
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-01-01",
+            "baseMonthly": "7500.00",
+            "includeHolidayPay": true,
+            "include13thMonth": false,
+            "startDate": "1987-01-01",
+            "endExclusive": "2027-01-01",
+            "monthDays": "31"
+          },
+          10200000
+        ],
+        "after": [
+          {
+            "evaluationDate": "2026-06-01",
+            "baseMonthly": "7500.00",
+            "includeHolidayPay": true,
+            "include13thMonth": false,
+            "startDate": "1987-01-01",
+            "endExclusive": "2027-01-01",
+            "monthDays": "31"
+          },
+          10200000
+        ]
+      },
+      "highEarnerAnnualCapBoundary": {
+        "basis": "NL-ART-7-673-LID2-HIGH-EARNER: Cap switches from EUR 102,000 to 1x annual gross strictly above EUR 8,500.00/mo gross",
+        "field": "baseMonthly",
+        "outputId": "appliedCapCents",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "baseMonthly": "8499.99",
+            "includeHolidayPay": false,
+            "include13thMonth": false,
+            "startDate": "1986-07-01",
+            "endExclusive": "2026-07-01",
+            "monthDays": "30"
+          },
+          10200000
+        ],
+        "at": [
+          {
+            "baseMonthly": "8500.00",
+            "includeHolidayPay": false,
+            "include13thMonth": false,
+            "startDate": "1986-07-01",
+            "endExclusive": "2026-07-01",
+            "monthDays": "30"
+          },
+          10200000
+        ],
+        "after": [
+          {
+            "baseMonthly": "8500.01",
+            "includeHolidayPay": false,
+            "include13thMonth": false,
+            "startDate": "1986-07-01",
+            "endExclusive": "2026-07-01",
+            "monthDays": "30"
+          },
+          10200012
+        ]
+      }
+    }
+  }
+}

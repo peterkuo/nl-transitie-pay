@@ -436,3 +436,73 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('LAW_META matches descriptor and reviewDue boundary checks accurately', () => {
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  assert.equal(calc.LAW_META.region, 'NL');
+  assert.equal(calc.LAW_META.taxYear, 2026);
+  assert.equal(calc.LAW_META.effectiveFrom, desc.LAW_META.effectiveFrom);
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-01');
+  assert.equal(calc.LAW_META.authority, desc.LAW_META.authority);
+  assert.equal(calc.LAW_META.officialUrl, desc.LAW_META.officialUrl);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T12:00:00Z')).due, false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-02T12:00:00Z')).due, true);
+});
+
+test('all independent Oracle cases match calculator-kit engine exactly', () => {
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  assert.ok(oracleDoc.cases.length >= 12);
+  for (const oc of oracleDoc.cases) {
+    const res = calc.evaluateKitRaw(oc.input, { evaluationDate: oc.evaluationDate });
+    assert.equal(res.actionsAllowed, true, oc.id);
+    for (const [k, want] of Object.entries(oc.expected)) {
+      const got = res.snapshot.outputs[k];
+      assert.equal(typeof got === 'bigint' ? got.toString() : got, want, `${oc.id}.${k}`);
+    }
+  }
+});
+
+test('non-destructive state.v1 to state.v2 migration and bidirectional rollback preserve user data', () => {
+  const mem = new Map();
+  const adapter = {
+    get: k => (mem.has(k) ? mem.get(k) : null),
+    set: (k, v) => { mem.set(k, String(v)); return true; },
+    remove: k => { mem.delete(k); return true; }
+  };
+  const v1Seed = { schemaVersion: 1, baseMonthly: 4200, includeHolidayPay: true, include13thMonth: false, ruleYear: 2025, startDate: '2020-01-01', endDate: '2025-12-31' };
+  mem.set(calc.STORAGE_KEYS.stateV1, JSON.stringify(v1Seed));
+
+  const store1 = calc.createStorageController(adapter);
+  const mig1 = store1.load();
+  assert.equal(mig1.status, 'migrated-v1-to-v2');
+  assert.equal(mig1.state.baseMonthly, 4200);
+  assert.equal(mig1.state.ruleYear, 2025);
+
+  // Edit in v2 and confirm lossless mirror back to v1
+  const editedV2 = { ...mig1.state, baseMonthly: 6500, include13thMonth: true, ruleYear: 2026, schemaVersion: 2 };
+  const saveRes = store1.save(editedV2);
+  assert.equal(saveRes.saved, true);
+  assert.equal(saveRes.mirrorSaved, true);
+  const mirroredV1 = JSON.parse(mem.get(calc.STORAGE_KEYS.stateV1));
+  assert.equal(mirroredV1.baseMonthly, 6500);
+  assert.equal(mirroredV1.include13thMonth, true);
+  assert.equal(mirroredV1.ruleYear, 2026);
+
+  // Simulate rollback to v1 edit then re-upgrade
+  mem.set(calc.STORAGE_KEYS.stateV1, JSON.stringify({ ...mirroredV1, baseMonthly: 7200 }));
+  mem.delete(calc.STORAGE_KEYS.stateV2);
+  const store2 = calc.createStorageController(adapter);
+  const mig2 = store2.load();
+  assert.equal(mig2.status, 'migrated-v1-to-v2');
+  assert.equal(mig2.state.baseMonthly, 7200);
+
+  // Corrupt v1 must be preserved untouched
+  const corruptMem = new Map([[calc.STORAGE_KEYS.stateV1, '{bad-json']]);
+  const corruptStore = calc.createStorageController({
+    get: k => (corruptMem.has(k) ? corruptMem.get(k) : null),
+    set: (k, v) => { corruptMem.set(k, String(v)); return true; },
+    remove: k => { corruptMem.delete(k); return true; }
+  });
+  assert.equal(corruptStore.load().status, 'corrupt-v1-preserved');
+  assert.equal(corruptMem.get(calc.STORAGE_KEYS.stateV1), '{bad-json');
+});

@@ -14,3 +14,4 @@
 
 ## 📥 近期收件區
 - `2026-12-27`：Phase 2 `v001 · Beta` 首版實作完成，含 `calc.js` 邊界單元測試、`verify.mjs`、`stability-lint.mjs --strict` 與 `stability-smoke.mjs`。
+- `2027-01-01`：`v003` 完成 A 軌 `calculator-kit v1.1.0` 同位取代（單一來源 `LAW_META`、`reviewDue: 2027-01-01` 黃條不順延、`state.v1` ↔ `state.v2` 無損遷移與回退鏡像、12 筆獨立 Oracle、2,500 組三方對拍零差異、雙端評審自評 94/100、`1280×800` 雙欄一屏）；母版缺口 `includeEnd`/`monthDays`/`latestNoticeDate` 及官方零星天數 `1/1095` 與 `days/monthDays` 微差備註已投遞 **`R319`**。
